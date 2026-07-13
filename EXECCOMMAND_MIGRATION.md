@@ -1,12 +1,18 @@
 # Migration Plan: `document.execCommand` → Modern APIs
 
+> **Status: ✅ Complete.** All `document.execCommand` usage has been removed.
+> DOM-based replacements live in [`src/utils/editing.js`](src/utils/editing.js)
+> and a snapshot-based undo/redo manager in [`src/utils/undo.js`](src/utils/undo.js)
+> (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y). Unit tests: `tests/unit/undo.test.js`.
+> The historical plan below is kept for reference.
+
 `document.execCommand()` is deprecated. Browsers still support it but have stopped
 adding features, and it may eventually be removed. This document tracks the
 migration to standards-based alternatives.
 
-## Current Usage
+## Original Usage (now migrated)
 
-All calls live in `newtab.js`:
+All calls lived in `newtab.js`:
 
 | Call | Line(s) | Purpose |
 |------|---------|---------|

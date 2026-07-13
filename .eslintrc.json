@@ -23,5 +23,11 @@
   "globals": {
     "chrome": "readonly",
     "DOMPurify": "readonly"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["*.config.js", "sw.js", "background.js"],
+      "env": { "node": true, "serviceworker": true }
+    }
+  ]
 }

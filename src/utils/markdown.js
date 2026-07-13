@@ -9,6 +9,12 @@
  * - Code blocks (```)
  */
 
+// Sentinels use Unicode Private Use Area chars so they can't collide with typed
+// text, and (unlike control chars) don't trip ESLint's no-control-regex rule.
+const CODE_OPEN = String.fromCharCode(0xe000);
+const CODE_CLOSE = String.fromCharCode(0xe001);
+const CODE_RESTORE_RE = new RegExp(CODE_OPEN + '(\\d+)' + CODE_CLOSE, 'g');
+
 /**
  * Escape HTML to prevent XSS
  * @param {string} text - Raw text
@@ -28,12 +34,19 @@ function escapeHtml(text) {
 function parseInline(text) {
   let html = escapeHtml(text);
 
-  // Process inline code FIRST (before links to avoid breaking code in links)
-  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Mask inline code FIRST so its contents aren't altered by the rules below
+  // (e.g. `**x**` should stay literal, `[a](b)` inside code must not become a link).
+  const codeSpans = [];
+  html = html.replace(/`([^`]+)`/g, (match, code) => {
+    codeSpans.push(code);
+    return `${CODE_OPEN}${codeSpans.length - 1}${CODE_CLOSE}`;
+  });
 
-  // Links: [text](url)
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g,
-    '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  // Links: [text](url) — escape quotes in the URL to prevent attribute breakout.
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, url) => {
+    const safeUrl = url.replace(/"/g, '&quot;');
+    return `<a href="${safeUrl}" target="_blank" rel="noopener">${label}</a>`;
+  });
 
   // Bold: **text** or __text__
   html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -42,16 +55,27 @@ function parseInline(text) {
   // Italic: *text* or _text_ (Safari-compatible - no lookbehind)
   html = html.replace(/\*([^*]+)\*/g, (match, p1, offset, string) => {
     // Don't match if preceded or followed by another *
-    if (offset > 0 && string[offset - 1] === '*') return match;
-    if (offset + match.length < string.length && string[offset + match.length] === '*') return match;
+    if (offset > 0 && string[offset - 1] === '*') {
+      return match;
+    }
+    if (offset + match.length < string.length && string[offset + match.length] === '*') {
+      return match;
+    }
     return `<em>${p1}</em>`;
   });
   html = html.replace(/_([^_]+)_/g, (match, p1, offset, string) => {
     // Don't match if preceded or followed by another _
-    if (offset > 0 && string[offset - 1] === '_') return match;
-    if (offset + match.length < string.length && string[offset + match.length] === '_') return match;
+    if (offset > 0 && string[offset - 1] === '_') {
+      return match;
+    }
+    if (offset + match.length < string.length && string[offset + match.length] === '_') {
+      return match;
+    }
     return `<em>${p1}</em>`;
   });
+
+  // Restore masked inline code.
+  html = html.replace(CODE_RESTORE_RE, (match, i) => `<code>${codeSpans[i]}</code>`);
 
   return html;
 }

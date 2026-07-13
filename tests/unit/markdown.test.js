@@ -99,5 +99,23 @@ describe('Markdown Parser', () => {
       expect(result).not.toContain('<script>');
       expect(result).toContain('&lt;script&gt;');
     });
+
+    it('should not apply formatting inside inline code', () => {
+      const result = parseMarkdownToHTML('`**not bold**`');
+      expect(result).toContain('<code>**not bold**</code>');
+      expect(result).not.toContain('<strong>');
+    });
+
+    it('should not turn a link inside inline code into an anchor', () => {
+      const result = parseMarkdownToHTML('`[x](https://evil.example)`');
+      expect(result).toContain('<code>[x](https://evil.example)</code>');
+      expect(result).not.toContain('<a ');
+    });
+
+    it('should escape quotes in link URLs to prevent attribute breakout', () => {
+      const result = parseMarkdownToHTML('[x](https://a.com" onmouseover="alert(1))');
+      expect(result).not.toContain('onmouseover="alert(1)"');
+      expect(result).toContain('&quot;');
+    });
   });
 });

@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Unit tests only; Playwright drives tests/e2e via its own runner.
+    include: ['tests/unit/**/*.test.js'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],

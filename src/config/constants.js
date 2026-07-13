@@ -23,7 +23,7 @@ export const MENU = {
 };
 
 export const VALIDATION = {
-  URL_REGEX: /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/,
+  URL_REGEX: /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)$/,
   MAX_FILE_SIZE_MB: 10,
   ALLOWED_FILE_TYPES: ['.md', '.markdown', 'text/markdown'],
 };

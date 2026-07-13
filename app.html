@@ -11,7 +11,7 @@
   <meta property="og:title" content="scratchly">
   <meta property="og:description" content="Simply write notes and export as .md. No sign-up required.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="/icons/og-image.png">
+  <meta property="og:image" content="/icons/icon128.png">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
@@ -26,11 +26,8 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="newtab.css">
-  <script>
-    if (localStorage.getItem("scratchpad_theme") === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
-    }
-  </script>
+  <!-- Apply saved theme before paint to prevent dark→light flash -->
+  <script src="theme-init.js"></script>
   <!-- DOMPurify for XSS prevention -->
   <script src="vendor/dompurify.min.js"></script>
 </head>
@@ -42,24 +39,8 @@
   <!-- Toast notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script>
-    // localStorage fallback when running outside Chrome extension context
-    if (typeof chrome === "undefined" || !chrome.storage) {
-      const store = JSON.parse(localStorage.getItem("_sp") || "{}");
-      const persist = () => localStorage.setItem("_sp", JSON.stringify(store));
-      window.chrome = window.chrome || {};
-      chrome.storage = { local: {
-        get(keys, cb) {
-          const result = {};
-          for (const k of (Array.isArray(keys) ? keys : [keys])) {
-            if (k in store) result[k] = store[k];
-          }
-          cb(result);
-        },
-        set(items, cb) { Object.assign(store, items); persist(); if (cb) cb(); },
-      }};
-    }
-  </script>
+  <!-- localStorage fallback for chrome.storage when running as a web app -->
+  <script src="storage-fallback.js"></script>
   <script type="module" src="newtab.js"></script>
   <script>
     if ("serviceWorker" in navigator) {

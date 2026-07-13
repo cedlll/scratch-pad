@@ -12,6 +12,8 @@ dist/
 *~
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
 *.tgz
 .npm
 .eslintcache
